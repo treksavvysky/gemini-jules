@@ -1,0 +1,13 @@
+# Secrets
+.env
+
+# MCP server build output and deps
+jules-mcp/dist/
+jules-mcp/node_modules/
+
+# Scratch files
+list.txt
+output.txt
+
+# Claude Code session data
+.claude/

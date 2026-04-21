@@ -1,0 +1,29 @@
+services:
+  gemini-jules:
+    build: .
+    image: gemini-jules:latest
+    stdin_open: true
+    tty: true
+    environment:
+      # Pass through any API keys or tokens from the host
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - GOOGLE_CLOUD_PROJECT=${GOOGLE_CLOUD_PROJECT:-}
+      - JULES_API_KEY=${JULES_API_KEY:-}
+      # Forward the host SSH agent so passphrase-protected keys work without re-entering
+      - SSH_AUTH_SOCK=/ssh-agent
+    volumes:
+      # Reuse host Gemini CLI auth — no login needed inside the container
+      - ~/.gemini:/root/.gemini
+      # Persist Jules auth — stores oauth_creds.json in ~/.jules/cache/
+      - jules-config:/root/.jules
+      # GitHub SSH key — mounts host config, id_ed25519_github, and known_hosts
+      - ~/.ssh:/root/.ssh:ro
+      # Reuse host gh CLI auth — no login needed inside the container
+      - ~/.config/gh:/root/.config/gh:ro
+      # SSH agent socket forwarding
+      - ${SSH_AUTH_SOCK}:/ssh-agent
+      # Mount current host directory as the workspace
+      - .:/workspace
+
+volumes:
+  jules-config:
